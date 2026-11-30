@@ -41,7 +41,7 @@ the end of each week.
 - [x] Processed data refreshed: `tide` column and duplicate cleanup are in. On Sep 29,
       re-running `python scripts/build_dataset.py` reproduced every committed CSV and
       `model.json` exactly.
-- [x] Streamlit app "Kai Check" (`ui/app.py`): live Open-Meteo weather, risk gauge, "why"
+- [x] Streamlit app "Safe Beaches Oʻahu" (called "Kai Check Oʻahu" in the CAC entry) (`ui/app.py`): live Open-Meteo weather, risk gauge, "why"
       bars, what-if sliders, map, "How well it works" chart (section 04), "Know the limits"
       cards, and a fallback when the weather fetch fails. Runs with no errors.
 - [x] Deployed to a public URL: <https://safebeachesoahu.streamlit.app> (Oct 14).

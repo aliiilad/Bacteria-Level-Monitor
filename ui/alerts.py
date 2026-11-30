@@ -189,7 +189,7 @@ def send_email(settings, to, subject, text, html):
     """Send one email from the team Gmail (SMTP with an app password)."""
     sender = settings["GMAIL_ADDRESS"].strip()
     msg = EmailMessage()
-    msg["From"] = f"Kai Check Oʻahu <{sender}>"
+    msg["From"] = f"Safe Beaches Oʻahu <{sender}>"
     msg["To"] = to
     msg["Subject"] = subject
     msg.set_content(text)
@@ -258,7 +258,7 @@ def _wrap(body_html, unsubscribe_url, manage_url):
     return f"""<div style="font-family: Arial, sans-serif; font-size: 15px; line-height: 1.55; color: #0b1d26; max-width: 560px;">
 {body_html}
 <p style="color: #555; font-size: 13px;">A forecast from weather, not a lab test or an official advisory. Always follow
-posted Hawaiʻi Department of Health signs and advisories. Questions or ideas to make Kai Check better? Just reply to this email.<br>
+posted Hawaiʻi Department of Health signs and advisories. Questions or ideas to make Safe Beaches better? Just reply to this email.<br>
 <a href="{manage_url}">Change my beaches</a> · <a href="{unsubscribe_url}">Unsubscribe from this beach</a></p></div>"""
 
 
@@ -284,7 +284,7 @@ def confirmation_email(beach_names, level, confirm_url, unsubscribe_url):
 <p style="color: #555; font-size: 13px;">Button not working? Copy this link into your browser:<br>
 <a href="{href}" style="color: #a9411f; word-break: break-all;">{href}</a></p>
 <p style="color: #555; font-size: 13px;">If you didn't sign up, ignore this email and nothing will be sent.
-Questions or ideas to make Kai Check better? Just reply to this email.<br><a href="{unsubscribe_url}">Remove my email from the list</a></p></div>"""
+Questions or ideas to make Safe Beaches better? Just reply to this email.<br><a href="{unsubscribe_url}">Remove my email from the list</a></p></div>"""
     return subject, text, html
 
 
@@ -299,8 +299,8 @@ def welcome_email(beach_names, level, app_url, manage_url, stop_all_url):
     html = f"""<div style="font-family: Arial, sans-serif; font-size: 15px; line-height: 1.55; color: #0b1d26; max-width: 560px;">
 <p><b>Alerts are on for {beach_name}</b> ({LEVELS[level]}).</p>
 <p>We'll email you the morning a beach turns risky, and once more when it's back to lower risk. Nothing on the days in between.</p>
-<p><a href="{app_url}">Check any beach on Kai Check Oʻahu</a></p>
-<p style="color: #555; font-size: 13px;">A forecast from weather, not a lab test or an official advisory. Questions or ideas to make Kai Check better? Just reply to this email.<br>
+<p><a href="{app_url}">Check any beach on Safe Beaches Oʻahu</a></p>
+<p style="color: #555; font-size: 13px;">A forecast from weather, not a lab test or an official advisory. Questions or ideas to make Safe Beaches better? Just reply to this email.<br>
 <a href="{manage_url}">Change my beaches</a> · <a href="{stop_all_url}">Stop all alerts</a></p></div>"""
     return subject, text, html
 
@@ -325,7 +325,7 @@ def risky_email(beach_name, risk, level, days, last_date, nearby, app_url, unsub
             f"Change my beaches: {manage_url}\nUnsubscribe from this beach: {unsubscribe_url}")
     html = _wrap(f"""<p><b>{beach_name}</b> is at <b>{risk:.0%}</b> today: {LEVELS[level]}.</p>
 <p>{how_long}</p>{near_html if nearby else f"<p>{near_html}</p>"}
-<p><a href="{app_url}">Check any beach on Kai Check Oʻahu</a></p>""", unsubscribe_url, manage_url)
+<p><a href="{app_url}">Check any beach on Safe Beaches Oʻahu</a></p>""", unsubscribe_url, manage_url)
     return subject, text, html
 
 
@@ -336,7 +336,7 @@ def clear_email(beach_name, risk, level, app_url, unsubscribe_url, manage_url):
             f"Check any beach: {app_url}\nChange my beaches: {manage_url}\nUnsubscribe from this beach: {unsubscribe_url}")
     html = _wrap(f"""<p><b>{beach_name}</b> is at <b>{risk:.0%}</b> today, back under your alert level ({level:.0%}).</p>
 <p>Still skip brown or murky water and stay away from where streams or storm drains flow into the ocean.</p>
-<p><a href="{app_url}">Check any beach on Kai Check Oʻahu</a></p>""", unsubscribe_url, manage_url)
+<p><a href="{app_url}">Check any beach on Safe Beaches Oʻahu</a></p>""", unsubscribe_url, manage_url)
     return subject, text, html
 
 
