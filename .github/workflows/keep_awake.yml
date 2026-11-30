@@ -1,0 +1,28 @@
+# Visit the live app every 4 hours so Streamlit Community Cloud never puts it to sleep
+# (it sleeps after ~12 hours with no visitors), and wake it if it already fell asleep.
+# Each visit also keeps the free Supabase database from pausing. Needs no secrets.
+# "Run workflow" on the Actions tab runs it now.
+name: Keep app awake
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.58.0 && python -m playwright install --with-deps chromium
+      - run: python scripts/keep_awake.py https://safebeachesoahu.streamlit.app
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keep-awake-failure
+          path: keep_awake_failure.png
+          if-no-files-found: ignore
