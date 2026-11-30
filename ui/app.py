@@ -11,8 +11,9 @@ Run:  streamlit run ui/app.py
 import base64
 import importlib
 import traceback
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import pydeck as pdk
@@ -43,7 +44,7 @@ INPUTS = {
     "wind_max": ("Max wind today", "km/h", 1.0, "%.0f"),
 }
 
-st.set_page_config(page_title="Kai Check Oʻahu", page_icon="🌊", layout="wide")
+st.set_page_config(page_title="Safe Beaches Oʻahu", page_icon="🌊", layout="wide")
 st.markdown(f"<style>{(APP_DIR / 'style.css').read_text()}</style>", unsafe_allow_html=True)
 
 
@@ -76,10 +77,23 @@ def live_forecast(site_points):
     requests, missing values). A failure is kept for 2 minutes: without that, every click would
     ask again and wait up to 10 seconds before anything is drawn."""
     try:
-        return fetch_live_features(site_points)
+        forecast = fetch_live_features(site_points)
+        last_good_forecast()[site_points] = forecast
+        return forecast
     except Exception as err:
         print(f"Live weather unavailable: {type(err).__name__}: {str(err)[:150]}")
-        return None
+    # Keep showing the last forecast that loaded, as long as it is still today's in Hawaiʻi.
+    saved = last_good_forecast().get(site_points)
+    if saved and saved[0][0] == datetime.now(ZoneInfo("Pacific/Honolulu")).date().isoformat():
+        return saved
+    return None
+
+
+@st.cache_resource
+def last_good_forecast():
+    """The latest forecast that loaded, shared by every visitor: if the weather service has a bad
+    moment, the page keeps today's forecast instead of dropping to a typical day."""
+    return {}
 
 
 def band(p):
@@ -299,7 +313,7 @@ html(
     f"""
 <div class="hero" style="background-image:url('{hero_photo()}')">
   <nav class="nav">
-    <div class="brand">Kai Check Oʻahu</div>
+    <div class="brand">Safe Beaches Oʻahu</div>
     <div class="links"><a href="#check">Forecast</a><a href="#map">Map</a><a href="#alerts">Alerts</a></div>
     <div><a href="#faq">Questions</a></div>
   </nav>
@@ -558,7 +572,7 @@ with st.container(key="sec-alerts"):
             <p>Pick one or more beaches. We'll email you the morning one turns risky, and once more when
             it's back to lower risk. Nothing on the days in between.</p>
             <p class="contact">Questions? Email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.
-            We're always open to suggestions for making Kai Check better.</p></div>""")
+            We're always open to suggestions for making Safe Beaches better.</p></div>""")
     with form_col:
         settings = alert_settings()
         if alerts.missing_settings(settings):  # accounts not set up yet: no form to fill in for nothing
@@ -740,7 +754,7 @@ with st.container(key="sec-faq"):
             unsubscribe; stopping all alerts deletes your email from our list. We store only your email,
             beaches, and level.</p>
             <p class="faq-p">Questions? Email <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.
-            We're always open to suggestions for making Kai Check better.</p>""")
+            We're always open to suggestions for making Safe Beaches better.</p>""")
 
     with st.expander("Where does the data come from?"):
         html("""<ul class="faq-list">
@@ -755,7 +769,7 @@ with st.container(key="sec-faq"):
 html(
     f"""
 <footer class="site-footer" id="about">
-  <div><div class="brand">Kai Check Oʻahu</div>
+  <div><div class="brand">Safe Beaches Oʻahu</div>
     <p>A Congressional App Challenge project predicting ocean bacteria risk at Oʻahu beaches.
     A forecast, not a lab test: always follow posted Department of Health advisories.</p></div>
   <div><h4>The Project</h4><a href="#check">Today's forecast</a><a href="#map">Map</a><a href="#alerts">Email alerts</a>
